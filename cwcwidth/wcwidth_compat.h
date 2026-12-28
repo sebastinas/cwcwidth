@@ -29,15 +29,19 @@
 #define _XOPEN_SOURCE
 #endif
 
+#include <stdint.h>
 #include <wchar.h>
 
 #if defined(USE_MK_WCWIDTH)
 /* Provide declarations for Markus Kuhn's implementation. */
-int mk_wcwidth(wchar_t ucs);
+#define CWCWIDTH_USE_FALLBACK 1
+int mk_wcwidth(uint32_t ucs);
 int mk_wcswidth(const wchar_t *pwcs, size_t n);
 
 #define wcwidth mk_wcwidth
 #define wcswidth mk_wcswidth
+#else
+#define CWCWIDTH_USE_FALLBACK 0
 #endif
 
 #endif

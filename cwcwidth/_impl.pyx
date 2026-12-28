@@ -21,12 +21,17 @@
 # cython: language_level=3, warn.unused=True
 
 from libc.stddef cimport wchar_t, size_t
+from libc.stdint cimport uint32_t
 from cpython.mem cimport PyMem_Free
-from cpython.unicode cimport PyUnicode_AsWideCharString, PyUnicode_AsWideChar
+from cpython.unicode cimport (
+    PyUnicode_AsWideCharString, PyUnicode_AsWideChar,
+    PyUnicode_AsUCS4Copy, PyUnicode_ReadChar,
+)
 
 cdef extern from "wcwidth_compat.h" nogil:
     int c_wcswidth "wcswidth" (const wchar_t*, size_t)
-    int c_wcwidth "wcwidth" (wchar_t)
+    int c_wcwidth "wcwidth" (uint32_t)
+    bint CWCWIDTH_USE_FALLBACK
 
 cdef extern from "<wchar.h>" nogil:
     size_t wcslen(const wchar_t*)
@@ -43,6 +48,23 @@ cdef int wcswidth_loop(const wchar_t* s, size_t n) nogil:
     return ret
 
 
+cdef int wcswidth_fallback(str pwcs, size_t length):
+    # The bundled implementation accepts code points, not UTF-16 code units.
+    # Do not use PyUnicode_AsWideCharString on platforms with 16-bit wchar_t.
+    cdef Py_UCS4* s = PyUnicode_AsUCS4Copy(pwcs)
+    cdef int ret = 0
+    cdef int v
+    try:
+        for c in s[:length]:
+            v = c_wcwidth(c)
+            if v == -1:
+                return -1
+            ret += v
+        return ret
+    finally:
+        PyMem_Free(s)
+
+
 def wcswidth(str pwcs not None, n=None):
     """Return the printable length of a unicode character on a terminal.
 
@@ -53,11 +75,20 @@ def wcswidth(str pwcs not None, n=None):
     See wcswidth(3) for more details.
     """
 
+    cdef size_t length
+    cdef size_t converted_n
+    if CWCWIDTH_USE_FALLBACK:
+        length = len(pwcs)
+        if n is not None:
+            converted_n = <size_t>n
+            if converted_n < length:
+                length = converted_n
+        return wcswidth_fallback(pwcs, length)
+
     cdef Py_ssize_t actual_length
     cdef wchar_t* s = PyUnicode_AsWideCharString(pwcs, &actual_length)
-    cdef size_t length = actual_length
+    length = actual_length
     cdef size_t null_byte_pos = wcslen(s)
-    cdef size_t converted_n
 
     try:
         if n is not None:
@@ -84,6 +115,9 @@ def wcwidth(str wc not None):
 
     if len(wc) != 1:
         raise ValueError("Expected one unicode character")
+
+    if CWCWIDTH_USE_FALLBACK:
+        return c_wcwidth(PyUnicode_ReadChar(wc, 0))
 
     cdef wchar_t c
     PyUnicode_AsWideChar(wc, &c, 1)
