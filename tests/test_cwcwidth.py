@@ -98,3 +98,34 @@ class Tests(unittest.TestCase):
     def test_carriage_return(self):
         """Control character reports width -1."""
         self._exec_test("\r", (-1,))
+
+    @unittest.skipUnless(
+        supports_utf8 or sys.platform == "win32", "locale does not support UTF-8"
+    )
+    def test_supplementary_code_points(self):
+        """Supplementary characters count once, including in prefixes."""
+        phrase = "a\U00020000b\U0001d167"
+        self._exec_test(phrase, (1, 2, 1, 0))
+        self._exec_test(phrase, (1, 2), n=2)
+        self._exec_test(phrase, (1, 2, 1), n=3)
+        self._exec_test(phrase, (), n=0)
+        self._exec_test(phrase, (1, 2, 1, 0), n=10)
+        self._exec_test("\U00020000\x00b", (2, 0, 1))
+        self._exec_test("\U00020000\x00b", (2, 0), n=2)
+        self._exec_test("\U00020000\r", (2, -1), expected_length=-1)
+        # Native libc Unicode versions may assign a different emoji width.
+        emoji = "\U0001f600"
+        width = wcwidth(emoji)
+        if sys.platform == "win32":
+            self.assertEqual(2, width)
+        self._exec_test(emoji + "x", (width, 1))
+        self._exec_test(emoji + "x", (width,), n=1)
+
+    def test_invalid_prefix_length(self):
+        """Invalid length arguments must still be rejected."""
+        with self.assertRaises(OverflowError):
+            wcswidth("abc", -1)
+        with self.assertRaises(OverflowError):
+            wcswidth("abc", 2**128)
+        with self.assertRaises(TypeError):
+            wcswidth("abc", "2")
