@@ -5,9 +5,9 @@ and POSIX.1-2008 based on [Cython](https://cython.org/). These functions compute
 length of a unicode character/string on a terminal. The module provides the same `wcwidth()` and
 `wcswidth()` functions as [wcwidth](https://pypi.org/project/wcwidth/) and its behavior is comparable.
 
-On systems not conforming to POSIX.1-2001 and POSIX.1-2008, Markus Kuhn's
-[implementation](https://www.cl.cam.ac.uk/~mgk25/ucs/wcwidth.c) is used to provide the
-functionality.
+On Windows, widths are computed from Unicode properties provided by the system
+[ICU library](https://learn.microsoft.com/en-us/windows/win32/intl/international-components-for-unicode--icu-).
+The implementaton aims to follow glibc behavior. This requires Windows 10 version 1903 or later.
 
 ## Dependencies
 

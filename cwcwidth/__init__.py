@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Sebastian Ramacher <sebastian@ramacher.at>
+# Copyright 2021-2027 Sebastian Ramacher <sebastian@ramacher.at>
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -22,9 +22,8 @@
 
 This module computes the number of cells a unicode string is expected to occupy
 on the screen. On systems conforming to POSIX.1-2001 to POSIX.1-2008, this
-module calls wcwidth(3) and wcswidth(3) provided by C library. On systems where
-these functions are not available, a compatible implementation is included in
-the module.
+module calls wcwidth(3) and wcswidth(3) provided by the C library. On Windows,
+it computes widths using Unicode properties from the system ICU library.
 
 For these two functions, this module provides the same interface as the wcwidth
 module.

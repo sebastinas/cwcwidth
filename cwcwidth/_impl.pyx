@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Sebastian Ramacher <sebastian@ramacher.at>
+# Copyright 2021-2027 Sebastian Ramacher <sebastian@ramacher.at>
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -24,11 +24,9 @@ from libc.stddef cimport wchar_t, size_t
 from cpython.mem cimport PyMem_Free
 from cpython.unicode cimport PyUnicode_AsWideCharString, PyUnicode_AsWideChar
 
-cdef extern from "wcwidth_compat.h" nogil:
+cdef extern from "<wchar.h>" nogil:
     int c_wcswidth "wcswidth" (const wchar_t*, size_t)
     int c_wcwidth "wcwidth" (wchar_t)
-
-cdef extern from "<wchar.h>" nogil:
     size_t wcslen(const wchar_t*)
 
 
