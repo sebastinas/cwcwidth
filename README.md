@@ -7,7 +7,7 @@ length of a unicode character/string on a terminal. The module provides the same
 
 On Windows, widths are computed from Unicode properties provided by the system
 [ICU library](https://learn.microsoft.com/en-us/windows/win32/intl/international-components-for-unicode--icu-).
-The implementaton aims to follow glibc behavior. This requires Windows 10 version 1903 or later.
+The implementation aims to follow glibc behavior. This requires Windows 10 version 1903 or later.
 
 ## Dependencies
 
