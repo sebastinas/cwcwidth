@@ -24,7 +24,7 @@ import unittest
 
 from cwcwidth import wcswidth, wcwidth
 
-supports_utf8 = "UTF-8" in locale.getlocale()
+supports_utf8 = sys.platform == "win32" or "UTF-8" in locale.getlocale()
 is_mac = sys.platform == "darwin"
 
 
@@ -99,9 +99,7 @@ class Tests(unittest.TestCase):
         """Control character reports width -1."""
         self._exec_test("\r", (-1,))
 
-    @unittest.skipUnless(
-        supports_utf8 or sys.platform == "win32", "locale does not support UTF-8"
-    )
+    @unittest.skipUnless(supports_utf8, "locale does not support UTF-8")
     def test_supplementary_code_points(self):
         """Supplementary characters count once, including in prefixes."""
         phrase = "a\U00020000b\U0001d167"
