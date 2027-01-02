@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Sebastian Ramacher <sebastian@ramacher.at>
+# Copyright 2021-2027 Sebastian Ramacher <sebastian@ramacher.at>
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -126,7 +126,7 @@ class Tests(unittest.TestCase):
         with self.assertRaises(OverflowError):
             wcswidth("abc", 2**128)
         with self.assertRaises(TypeError):
-            wcswidth("abc", "2")
+            wcswidth("abc", "2")  # type: ignore
 
     @unittest.skipUnless(supports_utf8, "locale does not support UTF-8")
     def test_unicode_widths(self):
