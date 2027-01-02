@@ -127,3 +127,25 @@ class Tests(unittest.TestCase):
             wcswidth("abc", 2**128)
         with self.assertRaises(TypeError):
             wcswidth("abc", "2")
+
+    @unittest.skipUnless(supports_utf8, "locale does not support UTF-8")
+    def test_unicode_widths(self):
+        self._exec_test("Ａ·\u200d\u1160", (2, 1, 0, 0))
+        self._exec_test("\xad", (-1 if is_mac else 1,))
+
+    @unittest.skipUnless(supports_utf8, "locale does not support UTF-8")
+    def test_supplementary_characters(self):
+        self._exec_test("😀\0𠀀\x85", (2, 0, 2, -1), expected_length=-1)
+        self._exec_test("😀\0𠀀\x85", (2, 0, 2), n=3)
+
+    def test_separator_widths(self):
+        width = 0 if is_mac else -1
+        for separator in ("\u2028", "\u2029"):
+            with self.subTest(separator=separator):
+                self._exec_test(
+                    "a" + separator + "b",
+                    (1, width, 1),
+                    expected_length=2 if is_mac else -1,
+                )
+                self._exec_test("a" + separator, (1,), n=1)
+                self._exec_test("\0" + separator, (0, width))
